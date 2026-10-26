@@ -8,7 +8,7 @@ Internal tool for Christina Jewellers. Staff send a customer a curated set of je
 Full design: `docs/superpowers/specs/2026-10-16-selection-app-design.md`.
 
 ## Stack
-- Next.js (App Router, TypeScript, Tailwind, `@supabase/ssr`), deployed on Netlify (Vercel is not available to the user).
+- Next.js (App Router, TypeScript, Tailwind, `@supabase/ssr`), deployed on Render (free plan; Netlify and Vercel are not options for the user).
 - Supabase: Postgres (data), Auth (staff logins), Storage (photos/videos).
 - No other services unless a requirement forces it. Exception: Google Gemini's free tier (plain `fetch`, server only, `GEMINI_API_KEY`) for job card AI fill; without the key the button is off and cards are filled by hand. Free-tier prompts may be used by Google, which the card page tells staff.
 
@@ -56,7 +56,7 @@ A custom order written up for the maker (`/jobs`, design: `docs/superpowers/spec
 
 There are two Supabase projects: `cj-dev` (ref `pjiawyrdlltjpbohtsde`, dev and tests) and `cj-prod` (ref `onokcwhqspqildmtxdbp`, live, region Seoul). The CLI stays linked to `cj-dev`; to ship a migration, push to dev, then `npx supabase link --project-ref onokcwhqspqildmtxdbp && npx supabase db push`, then link back to dev. Tests must never point at `cj-prod`.
 
-Live site: https://funny-ganache-e126c2.netlify.app (Netlify site `funny-ganache-e126c2`, deploys from GitHub `main`; env vars point at `cj-prod`). `netlify.toml` declares `@netlify/plugin-nextjs` explicitly; without it Netlify skipped the runtime and every page 404'd.
+Live site: https://christina-selection.onrender.com (Render free web service `christina-selection`, Singapore, `next start`; deploys from GitHub `main`; env vars, set in the Render dashboard, point at `cj-prod`). `render.yaml` records the settings, but the service was created by hand because Blueprints asked for a card. The free instance sleeps after 15 min idle (about 1 min to wake), so a cron-job.org job opens `/login` every 10 min. `NEXT_PUBLIC_*` vars are inlined at build time: change one, then redeploy. Supabase cj-prod Auth Site URL / Redirect URLs must list this domain. Netlify (`funny-ganache-e126c2`) was dropped when its free credits ran out.
 
 This is Next.js 16: read `AGENTS.md` and the docs in `node_modules/next/dist/docs/` before using an API you're unsure of.
 
