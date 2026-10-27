@@ -39,6 +39,8 @@ async function fill(page: Page, id: string, chat: string) {
     if (attempt === 2) throw new Error(`AI fill failed twice: ${message}`);
   }
   await page.goto(`/jobs/${id}`);
+  // isVisible and allTextContents don't wait, so wait for the badge before reading the page.
+  await expect(page.getByText(/Draft · not confirmed|Ready for the maker/)).toBeVisible();
   const value = (name: string) => page.locator(`[name=${name}]`).inputValue();
   const fields = Object.fromEntries(await Promise.all(
     ["item", "metal", "purity", "size", "weight", "stones", "engraving", "finish", "design", "instructions_en", "instructions_si"]
@@ -52,6 +54,7 @@ async function fill(page: Page, id: string, chat: string) {
   if (!sinhalaOk) expect(draft, "Sinhala numbers differ, so the card must be a draft").toBe(true);
   expect(draft, "Draft badge matches open must-answer questions").toBe(questions.some((q) => q.includes("Must answer")));
   await expect(page.getByText(chat.split("\n")[0], { exact: false })).toBeVisible(); // customer's words untouched
+  expect(fields.instructions_si, "Sinhala is spoken, not formal").not.toMatch(/සාදන්න|සකසන්න|ලෙස|භාවිත|කැටයම්|යුතුය/);
 
   console.log(`AI-FILL ${JSON.stringify({ fields, questions: questions.map((q) => q.replace(/Save answer|Clear answer/g, "").trim()), draft, sinhalaOk })}`);
   return { fields, questions, draft };
@@ -96,4 +99,12 @@ test("5. a detail staff typed is never overwritten", async ({ page }) => {
   const r = await fill(page, id, chat);
   expect(r.fields.design).toBe("Rope chain");
   expect(r.fields.purity).toContain("22K");
+});
+
+test("6. an engagement ring is named in Sinhala with the English in brackets", async ({ page }) => {
+  const chat = `Engagement ring ekak ona 18K rose gold, size 7. Mada podi stone ekak danna.`;
+  const r = await fill(page, await card(chat), chat);
+  expect(r.fields.size).toContain("7");
+  expect(r.fields.instructions_si).toContain("(engagement ring)");
+  expect(r.fields.instructions_si).toMatch(/මුද්ද/);
 });

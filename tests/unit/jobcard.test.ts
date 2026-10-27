@@ -142,6 +142,11 @@ test("toFill makes any question about a required field blocking, whatever level 
   expect(fill.questions.map((q) => q.level)).toEqual(["must", "check"]);
 });
 
+test("toFill blanks filler like 'Not specified', so a missing size still keeps the card a draft", () => {
+  const fill = toFill({ fields: { size: "Not specified", stones: "N/A", item: "Ring", design: "None of the above" } });
+  expect(fill.fields).toEqual({ size: "", stones: "", item: "Ring", design: "None of the above" });
+});
+
 describe("flagSinhala", () => {
   test("adds one must question when a number differs, and removes it once fixed", () => {
     const bad = flagSinhala(flagSinhala(card({ instructions_en: ["size 14"], instructions_si: ["size 16"] })));

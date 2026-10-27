@@ -139,9 +139,12 @@ export function toFill(raw: {
   const keys: string[] = FIELDS.map(([k]) => k);
   const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   const clean = (lines: unknown[] = []) => lines.map(str).filter(Boolean);
+  // The AI sometimes writes a filler instead of leaving a field blank; that would make a card look ready.
+  const filler = /^(n\/?a|none|unknown|not (specified|given|mentioned|provided)|tbc|tbd|-+|\?+)$/i;
   return {
     fields: Object.fromEntries(Object.entries(raw.fields ?? {})
-      .filter(([k, v]) => keys.includes(k) && typeof v === "string").map(([k, v]) => [k, str(v)])),
+      .filter(([k, v]) => keys.includes(k) && typeof v === "string")
+      .map(([k, v]) => [k, filler.test(str(v)) ? "" : str(v)])),
     questions: (raw.questions ?? []).filter((q) => str(q?.text)).map((q) => ({
       text: str(q.text),
       // A doubt about a required field (e.g. two sizes) must block, even if the AI called it a check.
