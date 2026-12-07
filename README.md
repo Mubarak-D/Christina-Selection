@@ -58,4 +58,4 @@ docs/        Design specs and plans
 
 ## Status
 
-In use internally. Deployed on Render with a Supabase backend. `DESIGN.md` and `CLAUDE.md` hold design and architecture notes.
+In use internally. Deployed on Render with a Supabase backend. `DESIGN.md` holds the design notes.
